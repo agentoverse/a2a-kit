@@ -1,0 +1,10 @@
+node_modules/
+.venv/
+__pycache__/
+*.pyc
+dist/
+.DS_Store
+.env
+.env.*
+a2a-report*.json
+a2a-kit/.run/

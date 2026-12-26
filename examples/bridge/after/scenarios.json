@@ -1,0 +1,65 @@
+{
+  "schemaVersion": 1,
+  "noSideEffects": "The program only calculates and prints. It writes no file and calls no other service.",
+  "notApplicable": { "needs-input": "The program never asks a question. It prints its help when something is missing." },
+  "scenarios": [
+    {
+      "id": "distance",
+      "kind": "behaviour",
+      "message": "distance Prague Vienna",
+      "sideEffects": false,
+      "expect": { "states": ["TASK_STATE_COMPLETED"], "contains": ["Prague to Vienna: 253 km"] }
+    },
+    {
+      "id": "nearest",
+      "kind": "behaviour",
+      "message": "nearest Prague",
+      "sideEffects": false,
+      "expect": { "states": ["TASK_STATE_COMPLETED"], "contains": ["Nearest to Prague: Brno, 186 km"] }
+    },
+    {
+      "id": "help-for-other-text",
+      "kind": "behaviour",
+      "message": "Hello, who are you?",
+      "sideEffects": false,
+      "expect": { "states": ["TASK_STATE_COMPLETED"], "contains": ["Commands: 'distance <city> <city>'"] }
+    },
+    {
+      "id": "text-is-no-option",
+      "kind": "behaviour",
+      "message": "-miles distance Prague Vienna",
+      "sideEffects": false,
+      "expect": { "states": ["TASK_STATE_COMPLETED"], "contains": ["Commands:"], "notContains": ["miles"] }
+    },
+    {
+      "id": "failure-unknown-city",
+      "kind": "failure",
+      "message": "distance Prague Atlantis",
+      "sideEffects": false,
+      "expect": { "states": ["TASK_STATE_FAILED"], "contains": ["I do not know the city \"Atlantis\"."] }
+    },
+    {
+      "id": "non-interactive-missing-city",
+      "kind": "non-interactive",
+      "message": "distance Prague",
+      "metadata": { "agentoverse.non_interactive": true },
+      "sideEffects": false,
+      "expect": { "states": ["TASK_STATE_COMPLETED"], "contains": ["Commands:"] }
+    },
+    {
+      "id": "long-running-tour",
+      "kind": "long-running",
+      "message": "tour Prague Warsaw Vienna Berlin",
+      "sideEffects": false,
+      "expect": { "states": ["TASK_STATE_COMPLETED"], "contains": ["Prague - Vienna - Warsaw - Berlin - Prague, 1605 km"] }
+    },
+    {
+      "id": "cancel-tour",
+      "kind": "cancel",
+      "message": "tour Prague Warsaw Vienna Berlin",
+      "sideEffects": false,
+      "expect": { "states": ["TASK_STATE_CANCELED"], "notContains": ["Shortest tour"] },
+      "settleSeconds": 10
+    }
+  ]
+}

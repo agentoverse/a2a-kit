@@ -1,0 +1,108 @@
+{
+  "schemaVersion": 1,
+  "greeting": "count notes",
+  "scenarios": [
+    {
+      "id": "help-for-other-text",
+      "kind": "behaviour",
+      "message": "Hello, who are you?",
+      "sideEffects": false,
+      "expect": { "states": ["TASK_STATE_COMPLETED"], "contains": ["I did not understand that.", "find note <id>"] }
+    },
+    {
+      "id": "count-unknown-word",
+      "kind": "behaviour",
+      "message": "count notes with none-{scenario}",
+      "sideEffects": false,
+      "expect": { "states": ["TASK_STATE_COMPLETED"], "contains": ["Notes containing \"none-{scenario}\": 0."] }
+    },
+    {
+      "id": "count-notes",
+      "kind": "behaviour",
+      "message": "count notes",
+      "sideEffects": false,
+      "expect": { "states": ["TASK_STATE_COMPLETED"], "matches": ["You have \\d+ notes?\\."] }
+    },
+    {
+      "id": "add-note",
+      "kind": "behaviour",
+      "message": "add note Buy milk",
+      "sideEffects": true,
+      "testAccount": "local-demo",
+      "expect": { "states": ["TASK_STATE_COMPLETED"], "matches": ["Added note \\d+: Buy milk"] },
+      "note": "An example of the card. It leaves one note in the test account on each run."
+    },
+    {
+      "id": "find-note",
+      "kind": "behaviour",
+      "message": "find note 1",
+      "sideEffects": false,
+      "expect": { "states": ["TASK_STATE_COMPLETED"], "contains": ["Note 1: "] },
+      "note": "Runs after add-note, so there is always a first note."
+    },
+    {
+      "id": "failure-missing-note",
+      "kind": "failure",
+      "message": "find note 99999",
+      "sideEffects": false,
+      "expect": { "states": ["TASK_STATE_FAILED"], "contains": ["No note with id 99999"], "notContains": ["Note 99999:"] }
+    },
+    {
+      "id": "needs-input-add-note",
+      "kind": "needs-input",
+      "message": "add note",
+      "sideEffects": true,
+      "testAccount": "local-demo",
+      "expect": { "states": ["TASK_STATE_INPUT_REQUIRED"], "contains": ["What should the note say?"] },
+      "followUp": {
+        "message": "Water the plants {scenario}",
+        "expect": { "states": ["TASK_STATE_COMPLETED"], "contains": ["Added note", "Water the plants {scenario}"] }
+      }
+    },
+    {
+      "id": "non-interactive-add-note",
+      "kind": "non-interactive",
+      "message": "add note",
+      "metadata": { "agentoverse.non_interactive": true },
+      "sideEffects": false,
+      "expect": { "states": ["TASK_STATE_FAILED"], "contains": ["text is missing"], "notContains": ["What should the note say?"] }
+    },
+    {
+      "id": "duplicate-add-note",
+      "kind": "duplicate",
+      "message": "add note dup-{scenario}",
+      "sideEffects": true,
+      "testAccount": "local-demo",
+      "expect": { "states": ["TASK_STATE_COMPLETED"], "contains": ["Added note"] },
+      "probe": {
+        "message": "count notes with dup-{scenario}",
+        "expect": { "states": ["TASK_STATE_COMPLETED"], "contains": ["dup-{scenario}\": 1."] },
+        "expectAfterNewMessageId": { "states": ["TASK_STATE_COMPLETED"], "contains": ["dup-{scenario}\": 2."] },
+        "expectAfterConcurrent": { "states": ["TASK_STATE_COMPLETED"], "contains": ["dup-{scenario}\": 3."] }
+      }
+    },
+    {
+      "id": "long-running-summarize",
+      "kind": "long-running",
+      "message": "summarize",
+      "sideEffects": false,
+      "expect": { "states": ["TASK_STATE_COMPLETED"], "contains": ["Summary:"] }
+    },
+    {
+      "id": "cancel-summarize",
+      "kind": "cancel",
+      "message": "summarize",
+      "sideEffects": false,
+      "expect": { "states": ["TASK_STATE_CANCELED"], "notContains": ["Summary:"] },
+      "settleSeconds": 12,
+      "note": "The summary takes about 10 seconds. The tester watches the task for 12 seconds after the cancel."
+    },
+    {
+      "id": "cancel-waiting",
+      "kind": "cancel",
+      "message": "add note",
+      "sideEffects": false,
+      "expect": { "states": ["TASK_STATE_CANCELED"] }
+    }
+  ]
+}

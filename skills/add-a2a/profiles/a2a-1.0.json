@@ -1,0 +1,749 @@
+{
+  "schemaVersion": 1,
+  "status": "part-of-the-kit",
+  "note": "The plain A2A 1.0 profile, and the default. It belongs to no platform. origin says where a rule comes from: spec is the A2A specification at tag v1.0.1, with its section numbers; kit is this kit's own rule or advice, which A2A does not require.",
+  "a2a": {
+    "supportedVersions": [
+      "1.0"
+    ],
+    "bindings": [
+      "JSONRPC"
+    ],
+    "cardPath": "/.well-known/agent-card.json"
+  },
+  "profiles": [
+    {
+      "id": "a2a-1.0",
+      "status": "active",
+      "requirements": [
+        {
+          "check": "card.fetch",
+          "severity": "error"
+        },
+        {
+          "check": "card.parse",
+          "severity": "error"
+        },
+        {
+          "check": "card.identity",
+          "severity": "error"
+        },
+        {
+          "check": "card.interface",
+          "severity": "error"
+        },
+        {
+          "check": "card.skills",
+          "severity": "error"
+        },
+        {
+          "check": "card.modes",
+          "severity": "error"
+        },
+        {
+          "check": "card.security",
+          "severity": "error"
+        },
+        {
+          "check": "call.version",
+          "severity": "error"
+        },
+        {
+          "check": "call.send",
+          "severity": "error"
+        },
+        {
+          "check": "call.shape",
+          "severity": "error"
+        },
+        {
+          "check": "call.task",
+          "severity": "error"
+        },
+        {
+          "check": "call.outcome",
+          "severity": "error"
+        },
+        {
+          "check": "call.reply",
+          "severity": "warning"
+        },
+        {
+          "check": "kit.blocking-send",
+          "severity": "error"
+        },
+        {
+          "check": "kit.version-rejected",
+          "severity": "error"
+        },
+        {
+          "check": "kit.unknown-method",
+          "severity": "error"
+        },
+        {
+          "check": "kit.unknown-task",
+          "severity": "error"
+        },
+        {
+          "check": "kit.request-id",
+          "severity": "error"
+        },
+        {
+          "check": "kit.broken-json",
+          "severity": "error"
+        },
+        {
+          "check": "kit.wrong-params",
+          "severity": "error"
+        },
+        {
+          "check": "kit.empty-text",
+          "severity": "error"
+        },
+        {
+          "check": "kit.unsupported-part",
+          "severity": "warning"
+        },
+        {
+          "check": "kit.oversized-body",
+          "severity": "error"
+        },
+        {
+          "check": "kit.refused-retry",
+          "severity": "error"
+        },
+        {
+          "check": "kit.streaming",
+          "severity": "error"
+        },
+        {
+          "check": "kit.auth-required",
+          "severity": "error"
+        },
+        {
+          "check": "auth.scheme-case",
+          "severity": "warning"
+        },
+        {
+          "check": "kit.card-examples",
+          "severity": "warning"
+        },
+        {
+          "check": "kit.cancel",
+          "severity": "error"
+        },
+        {
+          "check": "kit.caller-isolation",
+          "severity": "error"
+        },
+        {
+          "check": "kit.cancel-queued",
+          "severity": "error"
+        },
+        {
+          "check": "kit.failure",
+          "severity": "error"
+        },
+        {
+          "check": "kit.needs-input",
+          "severity": "error"
+        },
+        {
+          "check": "kit.blank-answer",
+          "severity": "error"
+        },
+        {
+          "check": "kit.open-question",
+          "severity": "error"
+        },
+        {
+          "check": "kit.non-interactive",
+          "severity": "warning"
+        },
+        {
+          "check": "kit.duplicate",
+          "severity": "error"
+        },
+        {
+          "check": "kit.repeat-mode",
+          "severity": "error"
+        },
+        {
+          "check": "kit.behaviour",
+          "severity": "error"
+        },
+        {
+          "check": "kit.parallel-turns",
+          "severity": "error"
+        },
+        {
+          "check": "kit.parallel-contexts",
+          "severity": "error"
+        },
+        {
+          "check": "kit.next-turn",
+          "severity": "error"
+        },
+        {
+          "check": "kit.caller-memory",
+          "severity": "error"
+        },
+        {
+          "check": "kit.running-task",
+          "severity": "error"
+        },
+        {
+          "check": "kit.text-parts",
+          "severity": "warning"
+        },
+        {
+          "check": "kit.time-limit",
+          "severity": "error"
+        },
+        {
+          "check": "kit.hang-up",
+          "severity": "error"
+        }
+      ]
+    }
+  ],
+  "checks": [
+    {
+      "id": "card.fetch",
+      "group": "card",
+      "origin": "spec",
+      "spec": "8.1, 8.2",
+      "title": "Agent card is reachable",
+      "requirement": "The agent serves its card as JSON, without a credential. Callers look at /.well-known/agent-card.json on the host root first; an agent may instead give them the full address of its card.",
+      "hint": "Serve the card at /.well-known/agent-card.json on the host root. If it is somewhere else, give the tester its address with --card-url.",
+      "dependsOn": []
+    },
+    {
+      "id": "card.parse",
+      "group": "card",
+      "origin": "spec",
+      "spec": "4.4.1, 5.5, 5.7",
+      "title": "Agent card is valid A2A 1.0 JSON",
+      "requirement": "The required fields are there and every field has the type the specification gives it.",
+      "hint": "Compare the card with AgentCard in the A2A 1.0 specification. The safest way is to let an A2A SDK write it.",
+      "dependsOn": [
+        "card.fetch"
+      ]
+    },
+    {
+      "id": "card.identity",
+      "group": "card",
+      "origin": "spec",
+      "spec": "4.4.1, 5.7",
+      "title": "Agent card identifies the agent",
+      "requirement": "name, description and version are non-empty.",
+      "hint": "Fill in name, description and version in the card.",
+      "dependsOn": [
+        "card.parse"
+      ]
+    },
+    {
+      "id": "card.interface",
+      "group": "card",
+      "origin": "spec",
+      "spec": "4.4.6, 8.3.1",
+      "title": "Card declares a JSON-RPC 1.0 interface",
+      "requirement": "supportedInterfaces has an entry with an absolute https url, protocolBinding JSONRPC and protocolVersion 1.0. An agent with only other bindings is valid A2A, but this tester cannot check it.",
+      "hint": "Declare an interface such as {\"url\": \"https://<host>/a2a\", \"protocolBinding\": \"JSONRPC\", \"protocolVersion\": \"1.0\"}.",
+      "dependsOn": [
+        "card.parse"
+      ]
+    },
+    {
+      "id": "card.skills",
+      "group": "card",
+      "origin": "spec",
+      "spec": "4.4.1, 4.4.5, 5.7",
+      "title": "Card lists skills",
+      "requirement": "At least one skill, each with a non-empty id, name and description and at least one tag.",
+      "hint": "Describe what the agent does as skills, each with an id, a name, a description and at least one tag.",
+      "dependsOn": [
+        "card.parse"
+      ]
+    },
+    {
+      "id": "card.modes",
+      "group": "card",
+      "origin": "spec",
+      "spec": "4.4.1, 5.7",
+      "title": "Card declares input and output modes",
+      "requirement": "defaultInputModes and defaultOutputModes each name at least one media type.",
+      "hint": "Declare defaultInputModes and defaultOutputModes, for example [\"text/plain\"].",
+      "dependsOn": [
+        "card.parse"
+      ]
+    },
+    {
+      "id": "card.security",
+      "group": "card",
+      "origin": "spec",
+      "spec": "4.5, 5.5",
+      "title": "Card security is readable",
+      "requirement": "Every security scheme has the A2A 1.0 JSON form, and every requirement names a scheme that the card declares.",
+      "hint": "Write each scheme with one direct key, for example \"bearer\": {\"httpAuthSecurityScheme\": {\"scheme\": \"Bearer\"}}, with no \"$case\" or \"value\" wrapper, and declare every scheme that a requirement names.",
+      "dependsOn": [
+        "card.parse"
+      ]
+    },
+    {
+      "id": "call.version",
+      "group": "call",
+      "origin": "spec",
+      "spec": "3.6.2",
+      "title": "Agent accepts the version of its card",
+      "requirement": "SendMessage with the header A2A-Version: 1.0 is not answered with -32009.",
+      "hint": "Serve the A2A version that the card declares.",
+      "dependsOn": [
+        "card.interface"
+      ]
+    },
+    {
+      "id": "call.send",
+      "group": "call",
+      "origin": "spec",
+      "spec": "3.1.1, 9.4.1",
+      "title": "Agent answers SendMessage",
+      "requirement": "The test message, sent with returnImmediately, gets HTTP 200 and a JSON-RPC result.",
+      "hint": "Make the JSON-RPC endpoint answer SendMessage as the A2A 1.0 specification defines it. Check the url in the card and the credential.",
+      "dependsOn": [
+        "call.version"
+      ]
+    },
+    {
+      "id": "call.shape",
+      "group": "call",
+      "origin": "spec",
+      "spec": "4.1, 5.5, 5.6.1",
+      "title": "Answer is a valid A2A result",
+      "requirement": "The result holds one task or one message with the required fields in the 1.0 form.",
+      "hint": "Return {\"task\": ...} or {\"message\": ...} as the A2A 1.0 specification defines them. The safest way is to let an A2A SDK write them.",
+      "dependsOn": [
+        "call.send"
+      ]
+    },
+    {
+      "id": "call.task",
+      "group": "call",
+      "origin": "spec",
+      "spec": "3.1.3, 3.2.2",
+      "title": "Task can be read until it ends",
+      "requirement": "When the answer is an unfinished task, GetTask returns it until it is final or needs the caller.",
+      "hint": "Implement GetTask and keep the task readable after it has finished.",
+      "dependsOn": [
+        "call.shape"
+      ]
+    },
+    {
+      "id": "call.outcome",
+      "group": "call",
+      "origin": "kit",
+      "title": "Test message completes or asks",
+      "requirement": "The test message ends completed or input-required.",
+      "hint": "Make the agent answer a harmless greeting, or set \"greeting\" in the scenario file to a realistic first request that only reads.",
+      "dependsOn": [
+        "call.task"
+      ]
+    },
+    {
+      "id": "call.reply",
+      "group": "call",
+      "origin": "kit",
+      "title": "Completed answer carries content",
+      "requirement": "A completed answer has a text, data or file part.",
+      "hint": "Put the answer into an artifact of the task, so that callers can show a result.",
+      "dependsOn": [
+        "call.outcome"
+      ]
+    },
+    {
+      "id": "kit.blocking-send",
+      "group": "kit",
+      "origin": "spec",
+      "spec": "3.2.2",
+      "title": "A plain send waits for the result",
+      "requirement": "SendMessage without returnImmediately comes back only when the task is final or needs the caller. This is the default form, and many callers use no other.",
+      "hint": "When returnImmediately is not set, wait until the task is final or needs input, and only then answer.",
+      "dependsOn": [
+        "call.shape"
+      ]
+    },
+    {
+      "id": "kit.version-rejected",
+      "group": "kit",
+      "origin": "spec",
+      "spec": "3.6.2, 5.4",
+      "title": "Agent rejects an A2A version it does not serve",
+      "requirement": "Versions that the card does not declare are answered with -32009. Versions are compared by Major.Minor.",
+      "hint": "Answer with the JSON-RPC error -32009 when the A2A-Version header names a version the agent does not serve. Your SDK may let some through: the Python SDK 1.4 accepts every 1.x, and the .NET SDK 1.0.0-preview4 accepts 0.3. Add a small version check in front of it, see references/adapter-patterns.md.",
+      "dependsOn": [
+        "card.interface"
+      ]
+    },
+    {
+      "id": "kit.unknown-method",
+      "group": "kit",
+      "origin": "spec",
+      "spec": "9.5",
+      "title": "Agent rejects an unknown method",
+      "requirement": "A method that does not exist is answered with -32601.",
+      "hint": "Answer with the JSON-RPC error -32601 for a method the agent does not have.",
+      "dependsOn": [
+        "card.interface"
+      ]
+    },
+    {
+      "id": "kit.unknown-task",
+      "group": "kit",
+      "origin": "spec",
+      "spec": "3.1.3, 5.4",
+      "title": "Agent reports an unknown task",
+      "requirement": "GetTask for an id that does not exist is answered with -32001.",
+      "hint": "Answer GetTask for an id that does not exist with the JSON-RPC error -32001.",
+      "dependsOn": [
+        "card.interface"
+      ]
+    },
+    {
+      "id": "kit.request-id",
+      "group": "kit",
+      "origin": "spec",
+      "spec": "9.1, 9.3",
+      "title": "The id of a request comes back unchanged",
+      "requirement": "The answer has the id of its request, with the same type and value (JSON-RPC 2.0): a text, 0, and a large whole number such as 9007199254740991.",
+      "hint": "Keep the id as the JSON value it was, and do not read it into a 32-bit number or a text. Many clients use the time in milliseconds as the id, which needs more than 32 bits. If the SDK changes it, put the original id back into the answer.",
+      "dependsOn": [
+        "card.interface"
+      ]
+    },
+    {
+      "id": "kit.broken-json",
+      "group": "kit",
+      "origin": "kit",
+      "title": "Invalid JSON gets a clean answer",
+      "requirement": "A body that is not JSON gets a JSON-RPC error (-32700) or HTTP 4xx, with no stack trace, file path or debug page.",
+      "hint": "Answer a body that is not JSON with the JSON-RPC error -32700 or with HTTP 400.",
+      "dependsOn": [
+        "card.interface"
+      ]
+    },
+    {
+      "id": "kit.wrong-params",
+      "group": "kit",
+      "origin": "spec",
+      "spec": "3.3.2, 5.7",
+      "title": "Wrong parameters get a clean answer",
+      "requirement": "A request without its required parameters gets a JSON-RPC error (-32602) or HTTP 4xx, with no stack trace, file path or debug page.",
+      "hint": "Check the parameters before you use them, and answer with the JSON-RPC error -32602 that says what is missing.",
+      "dependsOn": [
+        "card.interface"
+      ]
+    },
+    {
+      "id": "kit.empty-text",
+      "group": "kit",
+      "origin": "kit",
+      "title": "An empty message gets a clean answer",
+      "requirement": "A message whose text is empty or only spaces gets a help text, a rejected task or a JSON-RPC error that names the problem. It is not answered with -32603 (internal error), HTTP 5xx or a stack trace.",
+      "hint": "Look at the text before you hand the message to the SDK or to the agent: some SDK helpers throw on an empty text. Answer with a help text, a rejected task, or -32602.",
+      "dependsOn": [
+        "call.send"
+      ]
+    },
+    {
+      "id": "kit.unsupported-part",
+      "group": "kit",
+      "origin": "kit",
+      "title": "A part the agent cannot read is not ignored",
+      "requirement": "A message with a text and a file or data part that the card does not declare is refused, best with -32005, or the answer says that the part was not read.",
+      "hint": "Refuse a part type that the agent cannot read, with -32005 (content type not supported) or a rejected task that says so. Or read it, and declare its media type in defaultInputModes.",
+      "dependsOn": [
+        "call.task"
+      ]
+    },
+    {
+      "id": "kit.oversized-body",
+      "group": "kit",
+      "origin": "kit",
+      "title": "An oversized request does no harm",
+      "requirement": "A request of several MB gets a clean answer: HTTP 413, or a JSON-RPC error. The agent keeps working.",
+      "hint": "Set a body size limit and answer with HTTP 413 in a short JSON body.",
+      "dependsOn": [
+        "card.interface"
+      ]
+    },
+    {
+      "id": "kit.refused-retry",
+      "group": "kit",
+      "origin": "kit",
+      "title": "A refused message can be sent again",
+      "requirement": "A message that was refused gets an answer when it is sent again with the same messageId, also with SendStreamingMessage when the card declares streaming.",
+      "hint": "When you keep a messageId to detect repeats, remove or finish that entry on every way out, also when the SDK refuses the request before the agent runs, and when it is streamed.",
+      "dependsOn": [
+        "call.send"
+      ]
+    },
+    {
+      "id": "kit.streaming",
+      "group": "kit",
+      "origin": "spec",
+      "spec": "3.1.2, 9.4.2",
+      "title": "Declared streaming works",
+      "requirement": "When the card declares streaming, SendStreamingMessage answers with an event stream: one message, or the task and then its updates until it ends.",
+      "hint": "Answer with Content-Type text/event-stream, begin with the task (or send one message), wrap every event in a JSON-RPC response, and close the stream when the task has ended. If the agent does not stream, set capabilities.streaming to false.",
+      "dependsOn": [
+        "call.shape"
+      ]
+    },
+    {
+      "id": "kit.auth-required",
+      "group": "kit",
+      "origin": "spec",
+      "spec": "3.3.2, 7.4",
+      "title": "Calls without a valid credential are refused",
+      "requirement": "When the card requires a credential, SendMessage, GetTask and CancelTask are refused without one and with a wrong one, and no work starts.",
+      "hint": "Check the credential on every call to the endpoint, before anything else is done, and answer with HTTP 401.",
+      "dependsOn": [
+        "call.send"
+      ]
+    },
+    {
+      "id": "auth.scheme-case",
+      "group": "auth",
+      "origin": "kit",
+      "title": "Auth scheme word is read without regard to case",
+      "requirement": "\"Bearer\", \"bearer\" and the word as the card writes it are all accepted (RFC 7235).",
+      "hint": "Compare the scheme word of the Authorization header without regard to case (RFC 7235).",
+      "dependsOn": [
+        "call.send"
+      ]
+    },
+    {
+      "id": "kit.card-examples",
+      "group": "kit",
+      "origin": "kit",
+      "title": "Every example of the card is tested",
+      "requirement": "Each entry of skills[].examples is a whole message of a scenario that expects it to work, and holds no placeholder.",
+      "hint": "Write a behaviour scenario for each example in the card, with the example as its message, or remove the example. Callers send examples as they are written.",
+      "dependsOn": [
+        "card.skills"
+      ]
+    },
+    {
+      "id": "kit.cancel",
+      "group": "kit",
+      "origin": "kit",
+      "title": "A running task can be cancelled",
+      "requirement": "CancelTask, sent while the agent works on the task or waits for the caller, moves it to TASK_STATE_CANCELED, and it stays there. With --work-count, the work outside the agent stops too.",
+      "hint": "Make CancelTask stop a working task and move it to TASK_STATE_CANCELED. Do not let it finish later.",
+      "dependsOn": [
+        "card.interface"
+      ]
+    },
+    {
+      "id": "kit.caller-isolation",
+      "group": "kit",
+      "origin": "spec",
+      "spec": "13.1",
+      "title": "Callers cannot reach each other's tasks",
+      "requirement": "GetTask, ListTasks and CancelTask show a caller only its own tasks. Needs a second credential.",
+      "hint": "Turn each credential into a stable caller id, store it with every task, and answer -32001 for a task of another caller. SDK task stores do this by the user name of the request, so set that name.",
+      "dependsOn": [
+        "call.shape"
+      ]
+    },
+    {
+      "id": "kit.cancel-queued",
+      "group": "kit",
+      "origin": "kit",
+      "title": "A waiting turn can be cancelled",
+      "requirement": "CancelTask for a second task in the same conversation is answered while the first task is still running, not only when it has ended. An agent may instead refuse the second message.",
+      "hint": "Do not let CancelTask wait for the turn in front. Take the waiting task out of the queue and answer at once.",
+      "dependsOn": [
+        "kit.cancel"
+      ]
+    },
+    {
+      "id": "kit.failure",
+      "group": "kit",
+      "origin": "kit",
+      "title": "Agent reports failure honestly",
+      "requirement": "Work that cannot be done ends failed or rejected, with the reason.",
+      "hint": "When the work cannot be done, end the task as failed or rejected and say why. Never report success.",
+      "dependsOn": [
+        "card.interface"
+      ]
+    },
+    {
+      "id": "kit.needs-input",
+      "group": "kit",
+      "origin": "kit",
+      "title": "Agent asks for missing input and then continues",
+      "requirement": "The task waits in TASK_STATE_INPUT_REQUIRED and goes on with the caller's answer.",
+      "hint": "Return TASK_STATE_INPUT_REQUIRED with a question, and accept the answer with the same taskId and contextId.",
+      "dependsOn": [
+        "card.interface"
+      ]
+    },
+    {
+      "id": "kit.blank-answer",
+      "group": "kit",
+      "origin": "kit",
+      "title": "An empty answer does not lose the question",
+      "requirement": "An empty text sent to a task that waits for input is not answered with -32603, does not end the task without a word, and does not count as the \"yes\" of the scenario. Best, the question stays open. When the agent ends the task with a reason, or takes the empty text as another answer, that is a warning.",
+      "hint": "When the answer to a question is empty, keep the task in TASK_STATE_INPUT_REQUIRED and ask again. Never read an empty answer as a yes.",
+      "dependsOn": [
+        "kit.needs-input"
+      ]
+    },
+    {
+      "id": "kit.open-question",
+      "group": "kit",
+      "origin": "kit",
+      "title": "An open question does not stop other callers",
+      "requirement": "While a task waits in TASK_STATE_INPUT_REQUIRED, a message in another conversation is answered, and the question stays open. A clear refusal is a warning.",
+      "hint": "Do not wait for an answer inside a lock, a queue or the only worker of the agent. Store the question with its task, free the worker, and go on when the answer comes.",
+      "dependsOn": [
+        "call.task",
+        "kit.needs-input"
+      ]
+    },
+    {
+      "id": "kit.non-interactive",
+      "group": "kit",
+      "origin": "kit",
+      "title": "Agent does not ask a caller who cannot answer",
+      "requirement": "Optional. When the metadata of the scenario says that nobody can answer, the task does not wait for input.",
+      "hint": "When the caller cannot answer, fail with a clear reason or use a safe default. Do not return input-required.",
+      "dependsOn": [
+        "card.interface"
+      ]
+    },
+    {
+      "id": "kit.duplicate",
+      "group": "kit",
+      "origin": "kit",
+      "title": "The same message id has its effect once",
+      "requirement": "Required for an agent with side effects, recommended for others. A side effect is a lasting change that someone can notice later. A repeated messageId does not repeat the work.",
+      "hint": "Remember the messageId of each request. Answer a repeat without doing the work again.",
+      "dependsOn": [
+        "card.interface"
+      ]
+    },
+    {
+      "id": "kit.repeat-mode",
+      "group": "kit",
+      "origin": "spec",
+      "spec": "3.2.2",
+      "title": "A repeat waits when it asks to wait",
+      "requirement": "A plain send waits until the task is final or needs the caller, also when it repeats a running message that was first sent with returnImmediately.",
+      "hint": "Look at returnImmediately of the repeat, not of the first send: without it, wait for the running task and return its final state.",
+      "dependsOn": [
+        "call.shape"
+      ]
+    },
+    {
+      "id": "kit.behaviour",
+      "group": "kit",
+      "origin": "kit",
+      "title": "Behaviour matches the original agent",
+      "requirement": "The answers hold the facts recorded from the original program.",
+      "hint": "The answers must match the facts recorded from the original program before the change.",
+      "dependsOn": [
+        "card.interface"
+      ]
+    },
+    {
+      "id": "kit.parallel-turns",
+      "group": "kit",
+      "origin": "kit",
+      "title": "Two turns at once do not lose memory",
+      "requirement": "After two messages sent at the same moment in one conversation, the agent still knows both. An agent may instead refuse one of them.",
+      "hint": "Run one turn at a time per contextId, or add to the stored history at the end of a turn. Do not write back a copy that was read at its start.",
+      "dependsOn": [
+        "kit.behaviour"
+      ]
+    },
+    {
+      "id": "kit.parallel-contexts",
+      "group": "kit",
+      "origin": "kit",
+      "title": "Different conversations do not disturb each other",
+      "requirement": "Different messages sent at the same moment in different conversations each get their own answer. An agent may instead refuse some of them with a clear error.",
+      "hint": "Look for state that all requests share: a global variable, one session, one file or database that is opened twice. Give each run its own.",
+      "dependsOn": [
+        "kit.behaviour"
+      ]
+    },
+    {
+      "id": "kit.next-turn",
+      "group": "kit",
+      "origin": "kit",
+      "title": "A conversation goes on after a cancel or a failure",
+      "requirement": "After a cancelled turn, and after a failed one, the next message in the same conversation gets its own answer and does not wait for the old work. An agent may instead say clearly that the conversation is over.",
+      "hint": "When a turn ends in any way, free the conversation at once: release its lock, use a new cancel signal, and take the cancelled request out of what is sent next.",
+      "dependsOn": [
+        "kit.behaviour"
+      ]
+    },
+    {
+      "id": "kit.caller-memory",
+      "group": "kit",
+      "origin": "kit",
+      "title": "The memory of one caller does not reach another",
+      "requirement": "What one caller said is not in the answers to a second caller. Checked for scenarios with otherCaller.",
+      "hint": "Keep long-term memory per caller: a folder, user id or namespace of its own for each. If the agent has only one memory, turn it off or serve one caller only.",
+      "dependsOn": [
+        "kit.behaviour"
+      ]
+    },
+    {
+      "id": "kit.running-task",
+      "group": "kit",
+      "origin": "kit",
+      "title": "A message to a running task is not lost",
+      "requirement": "A new message with the taskId of a running task is refused with an error or answered. The caller never gets the result of the first message as if it were the answer to the second.",
+      "hint": "When a task still runs, refuse a new message to it with an error such as -32004 that says so, or work on it.",
+      "dependsOn": [
+        "call.shape"
+      ]
+    },
+    {
+      "id": "kit.text-parts",
+      "group": "kit",
+      "origin": "kit",
+      "title": "All text parts of a message are read",
+      "requirement": "When a message holds two requests in two text parts, the answer is not only about one of them.",
+      "hint": "Join the text of all parts of the message, in their order. Some SDK helpers return only the first one.",
+      "dependsOn": [
+        "call.task"
+      ]
+    },
+    {
+      "id": "kit.time-limit",
+      "group": "kit",
+      "origin": "kit",
+      "title": "Slow work ends within the time limit",
+      "requirement": "The agent's longest job ends within the time limit of the run (--task-seconds).",
+      "hint": "When the caller sets returnImmediately, return a task at once and finish the work in the background. If the work really takes longer than the limit, raise it with --task-seconds.",
+      "dependsOn": [
+        "card.interface"
+      ]
+    },
+    {
+      "id": "kit.hang-up",
+      "group": "kit",
+      "origin": "kit",
+      "title": "A caller that hangs up can ask again",
+      "requirement": "When the connection of a plain send breaks and the caller sends the same messageId again, it gets the task or its result: not an internal error, not a second task for an agent with side effects, and not a task that stays TASK_STATE_WORKING for ever.",
+      "hint": "Run the work apart from the request, so that a closed connection does not cancel it. Remember the task under the messageId, never the error of a broken connection.",
+      "dependsOn": [
+        "call.task"
+      ]
+    }
+  ]
+}

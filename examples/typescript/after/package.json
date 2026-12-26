@@ -1,0 +1,21 @@
+{
+  "name": "notes-agent-after",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Notes agent with an A2A adapter (a2a-kit example)",
+  "engines": { "node": ">=20" },
+  "scripts": {
+    "cli": "tsx src/cli.ts",
+    "start": "tsx src/a2aAgent.ts",
+    "typecheck": "tsc"
+  },
+  "dependencies": {
+    "@a2a-js/sdk": "1.3.0"
+  },
+  "devDependencies": {
+    "@types/node": "26.6.12",
+    "tsx": "4.23.16",
+    "typescript": "7.1.2"
+  }
+}

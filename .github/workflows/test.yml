@@ -1,0 +1,109 @@
+name: test
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: test-${{ github.ref }}
+  cancel-in-progress: true
+
+defaults:
+  run:
+    shell: bash
+
+# Actions are pinned by commit. To update one, look up the commit of the new tag and change both.
+jobs:
+  main:
+    name: main suite, Node ${{ matrix.node }}, ${{ matrix.os }}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest, windows-latest]
+        node: [20, 22, 24]
+    steps:
+      # Some tests compare text. Without this, Git on Windows changes the line endings.
+      - run: git config --global core.autocrlf false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: ${{ matrix.node }}
+          package-manager-cache: false
+      # One file after the other: many tests measure short times, and these machines are small.
+      - run: node --test --test-concurrency=1
+        env:
+          KIT_TEST_CONCURRENCY: 2
+
+  python-template:
+    name: Python template, Python ${{ matrix.python }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        include: # the oldest and the newest Python; FastAPI 0.162.5 is the last version for 3.10
+          - { python: "3.10", fastapi: "0.162.5" }
+          - { python: "3.14", fastapi: "0.168.4" }
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: ${{ matrix.python }}
+      - run: python -m pip install "a2a-sdk[http-server]==1.4.1" "uvicorn==0.54.0" "fastapi==${{ matrix.fastapi }}"
+      - run: python -m unittest discover -s tests/templates/python
+
+  typescript-template:
+    name: TypeScript template, Node ${{ matrix.node }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        node: [20, 26] # the oldest and the newest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: ${{ matrix.node }}
+          package-manager-cache: false
+      - run: npm ci --ignore-scripts --prefix tests/templates/typescript
+      - run: node --test tests/templates/typescript/*.test.mjs
+
+  examples:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+          package-manager-cache: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.13"
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version: "1.27"
+          cache: false
+      - run: python -m pip install "uv==0.11.19"
+      - run: uv sync --frozen --directory examples/python/after
+      - run: uv sync --frozen --directory examples/bridge/after
+      - run: go build -C examples/bridge/before -o dist/ .
+      - run: npm ci --ignore-scripts --prefix examples/typescript/after
+      - run: npm run typecheck --prefix examples/typescript/after
+      - run: node examples/tests/check.mjs

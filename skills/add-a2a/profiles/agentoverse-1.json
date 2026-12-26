@@ -1,0 +1,253 @@
+{
+  "schemaVersion": 1,
+  "status": "bundled-copy",
+  "note": "A copy, made on 2026-12-07, of the profile document that Agentoverse publishes. Only this status and this note are added. It is not read from the platform. Use --profile-url to read the published one.",
+  "platform": {
+    "name": "Agentoverse"
+  },
+  "a2a": {
+    "supportedVersions": [
+      "1.0"
+    ],
+    "bindings": [
+      "JSONRPC"
+    ],
+    "cardPath": "/.well-known/agent-card.json",
+    "cardLocation": "host-root"
+  },
+  "profiles": [
+    {
+      "id": "agentoverse-1",
+      "status": "active",
+      "introduced": "2026-11-30",
+      "deprecated": null,
+      "retired": null,
+      "requirements": [
+        {
+          "check": "card.fetch",
+          "severity": "error"
+        },
+        {
+          "check": "card.parse",
+          "severity": "error"
+        },
+        {
+          "check": "card.identity",
+          "severity": "error"
+        },
+        {
+          "check": "card.interface",
+          "severity": "error"
+        },
+        {
+          "check": "card.interface-origin",
+          "severity": "warning"
+        },
+        {
+          "check": "card.skills",
+          "severity": "error"
+        },
+        {
+          "check": "card.modes",
+          "severity": "warning"
+        },
+        {
+          "check": "card.security",
+          "severity": "warning"
+        },
+        {
+          "check": "card.auth-scheme",
+          "severity": "warning"
+        },
+        {
+          "check": "card.task-transport",
+          "severity": "info"
+        },
+        {
+          "check": "call.version",
+          "severity": "error"
+        },
+        {
+          "check": "call.send",
+          "severity": "error"
+        },
+        {
+          "check": "call.shape",
+          "severity": "error"
+        },
+        {
+          "check": "call.task",
+          "severity": "error"
+        },
+        {
+          "check": "call.outcome",
+          "severity": "error"
+        },
+        {
+          "check": "call.reply",
+          "severity": "warning"
+        }
+      ]
+    }
+  ],
+  "checks": [
+    {
+      "id": "card.fetch",
+      "group": "card",
+      "title": "Agent card is reachable",
+      "requirement": "GET <host root>/.well-known/agent-card.json answers 200 with a JSON body of at most 262144 bytes, with at most 3 redirects, none to a blocked address, within 10 seconds.",
+      "hint": "Serve the card at the host root of your agent, at the path /.well-known/agent-card.json. The platform reads it there even when your agent URL has a path.",
+      "dependsOn": []
+    },
+    {
+      "id": "card.parse",
+      "group": "card",
+      "title": "Agent card is valid A2A JSON",
+      "requirement": "The body parses as an A2A agent card.",
+      "hint": "Fix the card JSON so that an A2A SDK parses it; compare it with AgentCard in the A2A specification.",
+      "dependsOn": [
+        "card.fetch"
+      ]
+    },
+    {
+      "id": "card.identity",
+      "group": "card",
+      "title": "Agent card identifies the agent",
+      "requirement": "name, description and version are non-empty strings.",
+      "hint": "Fill in name, description and version in the card.",
+      "dependsOn": [
+        "card.parse"
+      ]
+    },
+    {
+      "id": "card.interface",
+      "group": "card",
+      "title": "Card declares a usable interface",
+      "requirement": "supportedInterfaces holds at least one interface that the platform's runtime can choose: protocolBinding JSONRPC and a protocolVersion whose Major.Minor is listed in a2a.supportedVersions (1.0.3 counts as 1.0); the runtime takes the first such interface in card order. The check also requires an absolute https url.",
+      "hint": "Declare an interface with protocolBinding JSONRPC, a protocolVersion such as 1.0 that this document lists in a2a.supportedVersions, and an https url.",
+      "dependsOn": [
+        "card.parse"
+      ]
+    },
+    {
+      "id": "card.interface-origin",
+      "group": "card",
+      "title": "Interface is on the origin of the card",
+      "requirement": "The chosen interface url has the same scheme, host and port as the URL that was checked.",
+      "hint": "Serve the JSON-RPC endpoint on the origin of the card. The platform sends credentials only to that origin.",
+      "dependsOn": [
+        "card.interface"
+      ]
+    },
+    {
+      "id": "card.skills",
+      "group": "card",
+      "title": "Card lists skills",
+      "requirement": "At least one skill, and every skill has a non-empty id, name and description.",
+      "hint": "Describe what the agent does as skills, each with an id, a name and a description.",
+      "dependsOn": [
+        "card.parse"
+      ]
+    },
+    {
+      "id": "card.modes",
+      "group": "card",
+      "title": "Card declares input and output modes",
+      "requirement": "defaultInputModes and defaultOutputModes are both non-empty.",
+      "hint": "Declare defaultInputModes and defaultOutputModes, for example text/plain.",
+      "dependsOn": [
+        "card.parse"
+      ]
+    },
+    {
+      "id": "card.security",
+      "group": "card",
+      "title": "Card security is consistent",
+      "requirement": "Every scheme named by securityRequirements is declared in securitySchemes.",
+      "hint": "Declare each security scheme that a requirement names, or remove the requirement.",
+      "dependsOn": [
+        "card.parse"
+      ]
+    },
+    {
+      "id": "card.auth-scheme",
+      "group": "card",
+      "title": "Card security schemes can carry a user's key",
+      "requirement": "Every scheme in securitySchemes is one for which a user can store a key or token that the platform sends in a request header: an httpAuthSecurityScheme, an apiKeySecurityScheme with location header, or an oauth2SecurityScheme, written as that key directly under the scheme name, as the A2A 1.0 JSON form defines it.",
+      "hint": "Declare the scheme in the A2A 1.0 JSON form, for example \"bearer\": {\"httpAuthSecurityScheme\": {\"scheme\": \"Bearer\"}}, or as an apiKeySecurityScheme with location header. The platform cannot send a key in a query string or a cookie, and it does not use mutualTls or openIdConnect schemes.",
+      "dependsOn": [
+        "card.parse"
+      ]
+    },
+    {
+      "id": "card.task-transport",
+      "group": "card",
+      "title": "Card declares the task transport",
+      "requirement": "capabilities.extensions holds an extension whose uri is urn:agentoverse:extensions:task-transport:v1.",
+      "hint": "Without it the platform waits for one synchronous answer for at most 205 seconds. Declare the extension and answer long work with a task.",
+      "dependsOn": [
+        "card.parse"
+      ]
+    },
+    {
+      "id": "call.version",
+      "group": "call",
+      "title": "Agent accepts the A2A version",
+      "requirement": "SendMessage, which the client sends with the A2A-Version header of the SDK (1.0), is not answered with the JSON-RPC error -32009 (VersionNotSupportedError).",
+      "hint": "Serve the A2A version that your card declares and that this document lists in a2a.supportedVersions, or declare only versions that the agent serves.",
+      "dependsOn": [
+        "card.interface"
+      ]
+    },
+    {
+      "id": "call.send",
+      "group": "call",
+      "title": "Agent answers SendMessage",
+      "requirement": "The one test message is sent with SendMessage and returnImmediately true, and answered with HTTP 200 and a JSON-RPC result that is a SendMessageResponse (a message or a task) within 30 seconds, without a redirect.",
+      "hint": "Make the JSON-RPC endpoint answer SendMessage as the A2A 1.0 specification defines it. Check the URL in the card and the authentication.",
+      "dependsOn": [
+        "call.version"
+      ]
+    },
+    {
+      "id": "call.shape",
+      "group": "call",
+      "title": "Answer is a valid A2A result",
+      "requirement": "The SendMessageResponse holds a message with at least one part, or a task whose status.state is one of the TASK_STATE_* values.",
+      "hint": "Return a SendMessageResponse with a message or a task as the A2A 1.0 specification defines them.",
+      "dependsOn": [
+        "call.send"
+      ]
+    },
+    {
+      "id": "call.task",
+      "group": "call",
+      "title": "Task can be read",
+      "requirement": "When SendMessage returns a task that is not finished, GetTask with its id returns the task until it reaches a final state (TASK_STATE_COMPLETED, TASK_STATE_FAILED, TASK_STATE_CANCELED, TASK_STATE_REJECTED) or an interrupted one (TASK_STATE_INPUT_REQUIRED, TASK_STATE_AUTH_REQUIRED), before the total deadline of 60 seconds.",
+      "hint": "Implement GetTask and keep the task readable until it has finished.",
+      "dependsOn": [
+        "call.shape"
+      ]
+    },
+    {
+      "id": "call.outcome",
+      "group": "call",
+      "title": "Test message completes",
+      "requirement": "The final task state is TASK_STATE_COMPLETED or TASK_STATE_INPUT_REQUIRED, or the agent answered with a message and no task.",
+      "hint": "Make the agent complete a harmless greeting. TASK_STATE_FAILED, TASK_STATE_REJECTED, TASK_STATE_CANCELED and TASK_STATE_AUTH_REQUIRED mean the agent cannot be used as registered.",
+      "dependsOn": [
+        "call.task"
+      ]
+    },
+    {
+      "id": "call.reply",
+      "group": "call",
+      "title": "Completed answer carries text",
+      "requirement": "A completed answer (a message, or a task in TASK_STATE_COMPLETED) has at least one non-empty text part, in the message or in an artifact.",
+      "hint": "Return a short text answer so that callers can show a result.",
+      "dependsOn": [
+        "call.outcome"
+      ]
+    }
+  ]
+}

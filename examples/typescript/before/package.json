@@ -1,0 +1,17 @@
+{
+  "name": "notes-agent-before",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Notes command-line program, no A2A (a2a-kit example)",
+  "engines": { "node": ">=20" },
+  "scripts": {
+    "cli": "tsx src/cli.ts",
+    "typecheck": "tsc"
+  },
+  "devDependencies": {
+    "@types/node": "26.6.11",
+    "tsx": "4.23.15",
+    "typescript": "7.0.2"
+  }
+}

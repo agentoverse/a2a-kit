@@ -1,0 +1,9 @@
+[project]
+name = "notes-agent-after"
+version = "1.0.0"
+description = "Notes agent with an A2A adapter (a2a-kit example)"
+requires-python = ">=3.10"
+dependencies = [
+    "a2a-sdk[http-server]==1.4.1",
+    "uvicorn==0.54.0",
+]
